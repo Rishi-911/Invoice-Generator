@@ -80,6 +80,10 @@ def replace_placeholders(template_path, data_path):
             for idx, row in df.iterrows():
                 invoice_data = row.to_dict()
                 raw_name = row.get('Name') or row.get('name') or f'row_{idx+1}'
+                invoice_no = row.get('Invoice No.') or row.get('invoice no.') or f'row_{idx+1}'
+                date = row.get('date') or row.get('Date')
+                invoice_number = sanitize_filename(str(invoice_no).strip())
+                invoice_date = sanitize_filename(str(date))
                 row_name = sanitize_filename(raw_name)
 
                 doc = None
@@ -91,7 +95,7 @@ def replace_placeholders(template_path, data_path):
                     replace_header(doc, invoice_data)
                     replace_footer(doc, invoice_data)
 
-                    output_pdf = Path(PDF_OUTPUT_FOLDER) / f"{row_name}.pdf"
+                    output_pdf = Path(PDF_OUTPUT_FOLDER) / f"{row_name}-{invoice_number}-{invoice_date}.pdf"
                     output_pdf.parent.mkdir(parents=True, exist_ok=True)
 
                     save_path_str = str(output_pdf.resolve())
